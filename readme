@@ -1,0 +1,69 @@
+CAR RENTAL MANAGEMENT SYSTEM (CRMS)
+
+ABOUT THIS PROJECT
+
+I made this web app to help staff manage rental cars and choose a car for a booking. Staff can see vehicles, bookings and maintenance details in one place. The app also keeps records of the choices made by staff.
+
+The project uses React for the pages, Node.js and Express for the server, and MySQL for the database. I used Vite to run the React pages.
+
+WHAT THE APP CAN DO
+
+- Staff can log in with a username and password.
+- Staff can see the dashboard and vehicle list.
+- Staff can add vehicles and update vehicle details.
+- Staff can create bookings for Sedan, SUV and Hatchback cars.
+- Customers are marked as Standard or Premium in bookings.
+- Staff can record vehicle servicing.
+- The system checks which cars can be used for the whole booking period.
+- It shows up to three recommended cars with scores and reasons.
+- Staff can choose another recommended car and give a reason.
+- Staff can cancel a booking and give a reason.
+- Staff can change the car on an already confirmed booking.
+- The app saves booking, recommendation and change records.
+
+HOW THE RECOMMENDATION WORKS
+
+First the app checks category, vehicle status, service date and booking overlaps. Cars that fail these checks are not recommended. Then it calculates four scores from 0 to 100:
+
+MH - Maintenance Health (40%). Days and kilometres since service.
+UB - Utilisation Balance (30%). Past rental days compared with similar cars.
+AM - Availability Match (20%). Free days around the booking.
+CT - Customer Tier (10%). Standard or Premium tier match.
+
+Final score = MH x 0.40 + UB x 0.30 + AM x 0.20 + CT x 0.10
+
+The weights are read from the MySQL scoring_config table. These are prototype rules, not official industry standards.
+
+CHANGING A CONFIRMED BOOKING
+
+The Change Vehicle button lets staff pick a replacement car by hand. It does not run the ranking again. The small backend check stops an unavailable, maintenance or already booked vehicle from being selected. Staff must enter a reason. The change is saved in vehicle_change_logs with the old car, new car, staff ID and date/time. This manual change check is simpler than the full recommendation eligibility check.
+
+PROJECT FOLDERS
+
+client          React pages, forms, style and images
+server          Express routes, scoring, database and login code
+server/tests    Automated test scripts (if included)
+server/schema.sql   Main database tables
+server/seed.sql     Sample data for main database
+crms_test_db.sql    Separate test database with 200 vehicles (if included)
+
+DATABASES
+
+crms_poc is the main sample database.
+crms_test_db is the separate test database.
+
+The test database has 200 vehicle records selected from the Kaggle Vehicle Maintenance dataset. There are 80 Sedans, 70 SUVs and 50 Hatchbacks. Kaggle has no separate Hatchback type, so some Car rows are used as Hatchback test records. The original Kaggle values are kept in the kaggle_maintenance table. Extra rental dates, service mileage and customer tiers are generated test data because Kaggle does not have them.
+
+TESTING
+
+The JavaScript tests check the main APIs, booking rules, scores, audit logs, response times and experiments. The test files can be run from server/tests. They save results in server/test-results.
+
+In the 1 December 2026 test run, 35 checks passed, 3 failed, 2 features were not implemented and 4 checks needed manual testing. The customer-role security checks failed. Admin weight editing and separate admin reports were not implemented. These are known limits and should not be described as completed.
+
+Please see INSTALL_GUIDE.txt for all setup and running steps.
+
+SHARING THE PROJECT
+
+Keep .env.example but do not share the real server/.env file because it contains your MySQL password and session secret. Do not include node_modules folders. Keep package.json, package-lock.json if present, schema.sql, seed.sql and the source files. Install packages again on the new computer.
+
+This is a local student prototype. It is not ready for public use without stronger role checks, HTTPS and more testing.
